@@ -1,0 +1,170 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forced Landscape YouTube Player</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 60px auto;
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            color: #ff0000;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #333;
+            border-radius: 6px;
+            background-color: #2a2a2a;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #ff0000;
+        }
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            background-color: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #cc0000;
+        }
+        .note {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Force Landscape Video Player</h2>
+    
+    <input type="text" id="videoLink" placeholder="YouTube video link paste karein...">
+    <button onclick="openVideoNewPage()">Play in New Page (Landscape)</button>
+    
+    <div class="note">
+        <strong>Tip:</strong> Is button par click karte hi video naye page par automatic landscape hokar play hoga, chahe aapka phone rotation lock ho ya na ho.
+    </div>
+</div>
+
+<script>
+    function extractVideoId(url) {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function openVideoNewPage() {
+        const url = document.getElementById('videoLink').value.trim();
+        const videoId = extractVideoId(url);
+
+        if (videoId) {
+            // YouTube ke parameters details minimize karne ke liye
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1&rel=0&iv_load_policy=3`;
+            
+            // Naye page ka complete CSS structure jo Landscape force karega
+            const newWindowHtml = `
+                <!DOCTYPE html>
+                <html lang="hi">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+                    <title>Landscape Video</title>
+                    <style>
+                        * { box-sizing: border-box; }
+                        html, body {
+                            margin: 0;
+                            padding: 0;
+                            width: 100%;
+                            height: 100%;
+                            background-color: #000;
+                            overflow: hidden;
+                        }
+                        
+                        /* PC/Laptop ya already landscape screen ke liye standard full view */
+                        .video-container {
+                            width: 100vw;
+                            height: 100vh;
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            background-color: #000;
+                            transform-origin: center;
+                        }
+                        
+                        iframe {
+                            width: 100%;
+                            height: 100%;
+                            border: none;
+                        }
+
+                        /* AGAR SCREEN PORTRAIT (SEEDHI) HAI TO ZABARDASTI ROTATE KAREGA */
+                        @media screen and (orientation: portrait) {
+                            .video-container {
+                                width: 100vh;
+                                height: 100vw;
+                                top: 50%;
+                                left: 50%;
+                                transform: translate(-50%, -50%) rotate(90deg);
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="video-container">
+                        <iframe src="${embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const newWindow = window.open();
+            if (newWindow) {
+                newWindow.document.open();
+                newWindow.document.write(newWindowHtml);
+                newWindow.document.close();
+            } else {
+                alert('Popup Blocker enabled hai! Kripya browser settings mein popups allow karein.');
+            }
+        } else {
+            alert('Kripya ek valid YouTube URL enter karein.');
+        }
+    }
+</script>
+
+</body>
+</html>
